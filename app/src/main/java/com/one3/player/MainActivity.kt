@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
+import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
 
@@ -34,7 +35,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
     private val pickSub = registerForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
-        if (u != null) { mp.addSlave(Media.Slave.Type.Subtitle, u, true); toast("Subtitles loaded") }
+        if (u != null) { mp.addSlave(IMedia.Slave.Type.Subtitle, u, true); toast("Subtitles loaded") }
     }
 
     private fun <T : android.view.View> v(id: Int) = findViewById<T>(id)
