@@ -1,0 +1,30 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+
+// Version bumps automatically on every release build (version.properties).
+def vf = file('../version.properties')
+def vp = new Properties(); vf.withInputStream { vp.load(it) }
+def ci = project.hasProperty('ciBuild')
+if (!ci && gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }) {
+    vp.code = (vp.code.toInteger() + 1).toString()
+    vf.withOutputStream { vp.store(it, null) }
+}
+def buildNo = ci ? project.property('ciBuild').toInteger() : vp.code.toInteger()
+
+android {
+    namespace 'com.one3.player'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.one3.player'
+        minSdk 21
+        targetSdk 34
+        versionCode buildNo
+        versionName "1.0.${buildNo}"
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+}
+dependencies {
+    implementation 'org.videolan.android:libvlc-all:3.6.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
