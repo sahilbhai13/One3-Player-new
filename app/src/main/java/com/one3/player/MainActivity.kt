@@ -52,12 +52,12 @@ class MainActivity : AppCompatActivity() {
         v<TextView>(R.id.ver).text = "v" + BuildConfig.VERSION_NAME
         v<Button>(R.id.open).setOnClickListener { pick.launch(arrayOf("video/*", "audio/*", "application/octet-stream")) }
         v<Button>(R.id.play).setOnClickListener { if (idx < 0) v<Button>(R.id.open).performClick() else if (mp.isPlaying) mp.pause() else mp.play() }
-        v<Button>(R.id.prev).setOnClickListener { if (mp.time > 3000) mp.time = 0 else play(idx - 1) }
+        v<Button>(R.id.prev).setOnClickListener { if (mp.time > 3000) mp.setTime(0L) else play(idx - 1) }
         v<Button>(R.id.next).setOnClickListener { play(idx + 1) }
-        v<Button>(R.id.back).setOnClickListener { mp.time = maxOf(0, mp.time - 10000) }
-        v<Button>(R.id.fwd).setOnClickListener { mp.time = mp.time + 10000 }
-        v<Button>(R.id.speed).setOnClickListener { si = (si + 1) % speeds.size; mp.rate = speeds[si]; v<Button>(R.id.speed).text = "${speeds[si]}x" }
-        v<Button>(R.id.aspect).setOnClickListener { ai = (ai + 1) % scales.size; mp.videoScale = scales[ai].second; v<Button>(R.id.aspect).text = scales[ai].first }
+        v<Button>(R.id.back).setOnClickListener { mp.setTime(maxOf(0L, mp.time - 10000L)) }
+        v<Button>(R.id.fwd).setOnClickListener { mp.setTime(mp.time + 10000L) }
+        v<Button>(R.id.speed).setOnClickListener { si = (si + 1) % speeds.size; mp.setRate(speeds[si]); v<Button>(R.id.speed).text = "${speeds[si]}x" }
+        v<Button>(R.id.aspect).setOnClickListener { ai = (ai + 1) % scales.size; mp.setVideoScale(scales[ai].second); v<Button>(R.id.aspect).text = scales[ai].first }
         v<Button>(R.id.sub).setOnClickListener { pickSub.launch(arrayOf("*/*")) }
         v<Button>(R.id.eq).setOnClickListener {
             val n = MediaPlayer.Equalizer.getPresetCount()
@@ -66,12 +66,12 @@ class MainActivity : AppCompatActivity() {
             else { mp.setEqualizer(MediaPlayer.Equalizer.createFromPreset(ei)); v<Button>(R.id.eq).text = "EQ: " + MediaPlayer.Equalizer.getPresetName(ei) }
         }
         v<SeekBar>(R.id.vol).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { mp.volume = p; v<TextView>(R.id.volT).text = "Vol $p%  " }
+            override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { mp.setVolume(p); v<TextView>(R.id.volT).text = "Vol $p%  " }
             override fun onStartTrackingTouch(s: SeekBar) {}
             override fun onStopTrackingTouch(s: SeekBar) {}
         })
         v<SeekBar>(R.id.seek).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { if (u && mp.length > 0) mp.time = mp.length * p / 1000 }
+            override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { if (u && mp.length > 0) mp.setTime(mp.length * p / 1000L) }
             override fun onStartTrackingTouch(s: SeekBar) {}
             override fun onStopTrackingTouch(s: SeekBar) {}
         })
@@ -90,8 +90,8 @@ class MainActivity : AppCompatActivity() {
         fd?.close()
         val m = if (u.scheme == "content") { fd = contentResolver.openFileDescriptor(u, "r"); Media(lib, fd!!.fileDescriptor) } else Media(lib, u)
         m.setHWDecoderEnabled(true, false)
-        mp.media = m; m.release(); mp.play()
-        mp.rate = speeds[si]
+        mp.setMedia(m); m.release(); mp.play()
+        mp.setRate(speeds[si])
         v<TextView>(R.id.title).text = u.lastPathSegment ?: "Playing"
     }
 
