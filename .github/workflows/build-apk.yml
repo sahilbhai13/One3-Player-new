@@ -1,7 +1,7 @@
 name: Build One3 Player APK
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,16 +10,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # FIX: default packages "tools platform-tools" fails ('tools' no longer exists)
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.7 }
+        with:
+          gradle-version: 8.7
+
       # Version = 1.0.<run number>, so every update gets a new version automatically
-      - run: gradle assembleDebug -PciBuild=${{ github.run_number }}
-      - run: mv app/build/outputs/apk/debug/app-debug.apk One3Player-1.0.${{ github.run_number }}.apk
+      - name: Build debug APK
+        run: gradle assembleDebug -PciBuild=${{ github.run_number }} --stacktrace
+
+      - name: Rename APK
+        run: mv app/build/outputs/apk/debug/app-debug.apk One3Player-1.0.${{ github.run_number }}.apk
+
       - uses: actions/upload-artifact@v4
-        with: { name: One3Player-apk, path: One3Player-*.apk }
+        with:
+          name: One3Player-apk
+          path: One3Player-*.apk
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
